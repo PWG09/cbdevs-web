@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { ContactForm } from "./form";
 
 export const metadata: Metadata = {
-  title: "Contacto — C.B.devs",
+  title: "Contacto",
+  alternates: { canonical: "/contacto" },
+  openGraph: { url: "/contacto", title: "Contacto — C.B.devs" },
   description: "Cuéntanos sobre tu proyecto y te contactamos para conocer los detalles.",
 };
 
