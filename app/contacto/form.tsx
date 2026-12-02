@@ -178,7 +178,7 @@ export function ContactForm() {
       <label className="consent">
         <input type="checkbox" name="consent" required
           aria-invalid={!!fieldErrors.consent} aria-describedby={describe("consent")} />
-        <span>Acepto que C.B.devs me contacte por email, teléfono o WhatsApp sobre esta solicitud. *</span>
+        <span>Acepto que CB Dev Studio me contacte por email, teléfono o WhatsApp sobre esta solicitud. *</span>
       </label>
       {error("consent")}
       <button className="button primary" disabled={phase === "sending"}>

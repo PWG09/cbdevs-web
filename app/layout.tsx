@@ -1,32 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import { SITE_URL } from "../lib/site";
+import { BRAND, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../lib/site";
+import { buildStructuredData, serializeJsonLd } from "../lib/structured-data";
 import "./globals.css";
-
-const description = "Sitios web y soluciones digitales profesionales para negocios.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "CBDEVS — Desarrollo web para negocios", template: "%s — C.B.devs" },
-  description,
+  applicationName: BRAND.name,
+  title: { default: SITE_TITLE, template: `%s — ${BRAND.name}` },
+  description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "es_MX",
     url: "/",
-    siteName: "C.B.devs",
-    title: "CBDEVS — Desarrollo web para negocios",
-    description,
+    siteName: BRAND.name,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
-  twitter: { card: "summary", title: "CBDEVS — Desarrollo web para negocios", description },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#09090b" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es">
-      <body>{children}</body>
+      <body>
+        <script
+          type="application/ld+json"
+          // JSON-LD is data, not executable script; serializeJsonLd escapes "<" so it cannot break out of the tag.
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildStructuredData()) }}
+        />
+        {children}
+      </body>
     </html>
   );
 }
