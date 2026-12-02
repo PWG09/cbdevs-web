@@ -8,3 +8,41 @@ export const SITE_URL = (() => {
     return fallback;
   }
 })();
+
+/**
+ * Full business name plus the short name shown in the logo. Other spellings people may search for
+ * are listed as alternates so search engines connect them to the same business.
+ */
+export const BRAND = {
+  name: "CB Dev Studio",
+  shortName: "CBDEVS",
+  alternateNames: ["CBDEVS", "cbdevstudio", "CB Devs", "C.B.devs"],
+} as const;
+
+export const SITE_TITLE = "CB Dev Studio (CBDEVS) — Diseño y desarrollo web, apps y soluciones para negocios";
+
+export const SITE_DESCRIPTION =
+  "Diseñamos y desarrollamos sitios web, apps, sistemas a la medida y automatizaciones para negocios que quieren crecer en línea.";
+
+export const SERVICES = [
+  {
+    title: "Sitios web",
+    description:
+      "Páginas web profesionales, rápidas y adaptadas a celular, pensadas para que tus visitantes te encuentren y se conviertan en clientes.",
+  },
+  {
+    title: "Sistemas personalizados",
+    description:
+      "Herramientas internas, paneles y plataformas hechas a la medida de cómo trabaja tu negocio.",
+  },
+  {
+    title: "Automatización",
+    description:
+      "Conectamos formularios, pagos, datos y procesos para que dediques menos tiempo a tareas manuales.",
+  },
+  {
+    title: "Mantenimiento",
+    description:
+      "Mejoras, seguridad, rendimiento y soporte continuo después del lanzamiento de tu sitio.",
+  },
+] as const;

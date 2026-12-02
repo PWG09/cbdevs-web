@@ -4,14 +4,15 @@ import { ContactForm } from "./form";
 export const metadata: Metadata = {
   title: "Contacto",
   alternates: { canonical: "/contacto" },
-  openGraph: { url: "/contacto", title: "Contacto — C.B.devs" },
-  description: "Cuéntanos sobre tu proyecto y te contactamos para conocer los detalles.",
+  openGraph: { url: "/contacto", title: "Contacto — CB Dev Studio" },
+  twitter: { title: "Contacto — CB Dev Studio" },
+  description: "Cuéntanos sobre tu proyecto de sitio web, sistema o automatización y CB Dev Studio te contacta para conocer los detalles.",
 };
 
 export default function Contacto() {
   return (
     <main className="contactpage">
-      <a href="/" className="back">← C.B.devs</a>
+      <a href="/" className="back">← CB Dev Studio</a>
       <div className="contactwrap">
         <div>
           <div className="eyebrow">HABLEMOS</div>
