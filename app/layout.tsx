@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { BRAND, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../lib/site";
 import { buildStructuredData, serializeJsonLd } from "../lib/structured-data";
+import { AttributionCapture } from "../components/AttributionCapture";
+import { ConsentBanner } from "../components/ConsentBanner";
+import { Tracking } from "../components/Tracking";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -32,7 +35,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           // JSON-LD is data, not executable script; serializeJsonLd escapes "<" so it cannot break out of the tag.
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildStructuredData()) }}
         />
+        {/* Placed before the page so the ad click is stored before any form reads it. */}
+        <AttributionCapture />
+        <Tracking />
         {children}
+        <ConsentBanner />
       </body>
     </html>
   );

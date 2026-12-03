@@ -15,7 +15,7 @@ const valid = {
   consent: true,
   website: "",
   startedAt: NOW - 10_000,
-  attribution: { utm_source: "google", utm_medium: "cpc", evil: "x", referrer: "https://www.google.com/search?q=ana%40example.com" },
+  attribution: { utm_source: "google", utm_medium: "cpc", gclid: "Cj0_abc", evil: "x", referrer: "https://www.google.com/search?q=ana%40example.com" },
 };
 
 test("accepts and normalizes a complete inquiry", () => {
@@ -29,7 +29,7 @@ test("accepts and normalizes a complete inquiry", () => {
 
 test("keeps only whitelisted attribution and strips referrer to its host", () => {
   const result = parseInquiry(valid, NOW);
-  assert.deepEqual(result.data.attribution, { utm_source: "google", utm_medium: "cpc", referrer: "www.google.com" });
+  assert.deepEqual(result.data.attribution, { utm_source: "google", utm_medium: "cpc", gclid: "Cj0_abc", referrer: "www.google.com" });
 });
 
 test("optional fields become null", () => {

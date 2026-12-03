@@ -1,41 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ATTRIBUTION_KEYS, BUDGET_OPTIONS, SERVICE_OPTIONS, type InquiryField } from "../../lib/inquiry";
+import { currentAttribution } from "../../components/AttributionCapture";
+import { BUDGET_OPTIONS, SERVICE_OPTIONS, type InquiryField } from "../../lib/inquiry";
+import { trackLead } from "../../lib/track";
 
 type FieldErrors = Partial<Record<InquiryField, string>>;
 type Phase = "idle" | "sending" | "sent";
 
 const FIELD_ORDER: InquiryField[] = ["name", "email", "phone", "company", "service", "budget", "message", "consent"];
 
-function readAttribution(): Record<string, string> {
-  const out: Record<string, string> = {};
-  try {
-    const params = new URLSearchParams(window.location.search);
-    for (const key of ATTRIBUTION_KEYS) {
-      if (key === "referrer") continue;
-      const value = params.get(key);
-      if (value) out[key] = value.slice(0, 120);
-    }
-    if (document.referrer) out.referrer = document.referrer;
-  } catch {
-    // Attribution is optional.
-  }
-  return out;
-}
-
-export function ContactForm() {
+export function ContactForm({ defaultService = "" }: { defaultService?: string }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [formError, setFormError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const startedAt = useRef<number>(0);
-  const attribution = useRef<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     startedAt.current = Date.now();
-    attribution.current = readAttribution();
   }, []);
 
   useEffect(() => {
@@ -65,7 +49,8 @@ export function ContactForm() {
       consent: fd.get("consent") === "on",
       website: fd.get("website"),
       startedAt: startedAt.current,
-      attribution: attribution.current,
+      // Read at submit time so the stored ad click is always the latest one.
+      attribution: currentAttribution(),
     };
 
     setPhase("sending");
@@ -86,6 +71,10 @@ export function ContactForm() {
         focusFirstError(errors);
         return;
       }
+      trackLead({
+        service: typeof payload.service === "string" ? payload.service : null,
+        budget: typeof payload.budget === "string" ? payload.budget : null,
+      });
       form.reset();
       setPhase("sent");
     } catch {
@@ -147,7 +136,7 @@ export function ContactForm() {
       <div className="row">
         <label>
           ¿Qué necesitas?
-          <select name="service" defaultValue="" aria-invalid={!!fieldErrors.service} aria-describedby={describe("service")}>
+          <select name="service" defaultValue={defaultService} aria-invalid={!!fieldErrors.service} aria-describedby={describe("service")}>
             <option value="">Selecciona una opción</option>
             {SERVICE_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
