@@ -2,6 +2,8 @@
 // Pure module (no framework imports) so it can be unit-tested with `node --test`.
 // The database function cbdevs_submit_inquiry re-validates everything server-side.
 
+import { DEFAULT_LOCALE, isLocale, type Locale } from "./i18n/config.ts";
+
 export const SERVICE_OPTIONS = [
   "Sitio Web",
   "Aplicación Web",
@@ -75,7 +77,102 @@ function cleanAttribution(value: unknown): Record<string, string> {
   return out;
 }
 
-export function parseInquiry(body: unknown, now: number = Date.now()): ParseResult {
+type FieldMessages = Record<"name" | "email" | "phone" | "company" | "option" | "messageShort" | "messageLong" | "consent", string>;
+
+// Field errors are shown next to the inputs, so they use the visitor's language.
+const FIELD_MESSAGES: Record<Locale, FieldMessages> = {
+  es: {
+    name: "Escribe tu nombre (2 a 100 caracteres).",
+    email: "Escribe un email válido.",
+    phone: "Usa solo números, espacios y + ( ) -.",
+    company: "Máximo 160 caracteres.",
+    option: "Selecciona una opción de la lista.",
+    messageShort: "Cuéntanos un poco más (mínimo 10 caracteres).",
+    messageLong: "Máximo 3000 caracteres.",
+    consent: "Necesitamos tu autorización para contactarte.",
+  },
+  en: {
+    name: "Enter your name (2 to 100 characters).",
+    email: "Enter a valid email address.",
+    phone: "Use only numbers, spaces and + ( ) -.",
+    company: "160 characters maximum.",
+    option: "Choose an option from the list.",
+    messageShort: "Tell us a bit more (at least 10 characters).",
+    messageLong: "3000 characters maximum.",
+    consent: "We need your permission to contact you.",
+  },
+  pt: {
+    name: "Digite seu nome (2 a 100 caracteres).",
+    email: "Digite um e-mail válido.",
+    phone: "Use apenas números, espaços e + ( ) -.",
+    company: "Máximo de 160 caracteres.",
+    option: "Selecione uma opção da lista.",
+    messageShort: "Conte-nos um pouco mais (mínimo de 10 caracteres).",
+    messageLong: "Máximo de 3000 caracteres.",
+    consent: "Precisamos da sua autorização para entrar em contato.",
+  },
+  fr: {
+    name: "Saisissez votre nom (2 à 100 caractères).",
+    email: "Saisissez une adresse e-mail valide.",
+    phone: "Utilisez uniquement des chiffres, des espaces et + ( ) -.",
+    company: "160 caractères maximum.",
+    option: "Choisissez une option dans la liste.",
+    messageShort: "Dites-nous-en un peu plus (10 caractères minimum).",
+    messageLong: "3000 caractères maximum.",
+    consent: "Nous avons besoin de votre autorisation pour vous contacter.",
+  },
+};
+
+export type ResponseMessage = "originDenied" | "badRequest" | "tooLarge" | "checkFields" | "checkData" | "rateLimited" | "generic";
+
+// Messages the API returns to the browser (shown in the form), per locale.
+export const RESPONSE_MESSAGES: Record<Locale, Record<ResponseMessage, string>> = {
+  es: {
+    originDenied: "Origen no permitido.",
+    badRequest: "Solicitud no válida.",
+    tooLarge: "La solicitud es demasiado grande.",
+    checkFields: "Revisa los campos marcados.",
+    checkData: "Revisa los datos enviados.",
+    rateLimited: "Recibimos varios mensajes desde tu conexión. Intenta de nuevo en una hora.",
+    generic: "No fue posible enviar tu solicitud. Intenta de nuevo o escríbenos directamente.",
+  },
+  en: {
+    originDenied: "Origin not allowed.",
+    badRequest: "Invalid request.",
+    tooLarge: "The request is too large.",
+    checkFields: "Please check the highlighted fields.",
+    checkData: "Please check the information you sent.",
+    rateLimited: "We received several messages from your connection. Please try again in an hour.",
+    generic: "We couldn't send your request. Please try again or write to us directly.",
+  },
+  pt: {
+    originDenied: "Origem não permitida.",
+    badRequest: "Solicitação inválida.",
+    tooLarge: "A solicitação é grande demais.",
+    checkFields: "Verifique os campos marcados.",
+    checkData: "Verifique os dados enviados.",
+    rateLimited: "Recebemos várias mensagens da sua conexão. Tente novamente em uma hora.",
+    generic: "Não foi possível enviar sua solicitação. Tente novamente ou escreva para nós diretamente.",
+  },
+  fr: {
+    originDenied: "Origine non autorisée.",
+    badRequest: "Requête invalide.",
+    tooLarge: "La requête est trop volumineuse.",
+    checkFields: "Vérifiez les champs signalés.",
+    checkData: "Vérifiez les informations envoyées.",
+    rateLimited: "Nous avons reçu plusieurs messages depuis votre connexion. Réessayez dans une heure.",
+    generic: "Votre demande n'a pas pu être envoyée. Réessayez ou écrivez-nous directement.",
+  },
+};
+
+/** Locale the form was filled in, from the request body; anything unexpected falls back to the default. */
+export function requestLocale(body: unknown): Locale {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return DEFAULT_LOCALE;
+  const value = (body as Record<string, unknown>).locale;
+  return isLocale(value) ? value : DEFAULT_LOCALE;
+}
+
+export function parseInquiry(body: unknown, now: number = Date.now(), locale: Locale = DEFAULT_LOCALE): ParseResult {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { kind: "invalid", fieldErrors: {} };
   }
@@ -95,16 +192,17 @@ export function parseInquiry(body: unknown, now: number = Date.now()): ParseResu
   const budget = oneLine(b.budget);
   const message = text(b.message);
 
+  const m = FIELD_MESSAGES[locale];
   const errors: Partial<Record<InquiryField, string>> = {};
-  if (name.length < 2 || name.length > 100) errors.name = "Escribe tu nombre (2 a 100 caracteres).";
-  if (!EMAIL.test(email) || email.length > 254) errors.email = "Escribe un email válido.";
-  if (phone && !PHONE.test(phone)) errors.phone = "Usa solo números, espacios y + ( ) -.";
-  if (company.length > 160) errors.company = "Máximo 160 caracteres.";
-  if (service && !(SERVICE_OPTIONS as readonly string[]).includes(service)) errors.service = "Selecciona una opción de la lista.";
-  if (budget && !BUDGET_OPTIONS.some((o) => o.value === budget)) errors.budget = "Selecciona una opción de la lista.";
-  if (message.length < 10) errors.message = "Cuéntanos un poco más (mínimo 10 caracteres).";
-  else if (message.length > 3000) errors.message = "Máximo 3000 caracteres.";
-  if (b.consent !== true) errors.consent = "Necesitamos tu autorización para contactarte.";
+  if (name.length < 2 || name.length > 100) errors.name = m.name;
+  if (!EMAIL.test(email) || email.length > 254) errors.email = m.email;
+  if (phone && !PHONE.test(phone)) errors.phone = m.phone;
+  if (company.length > 160) errors.company = m.company;
+  if (service && !(SERVICE_OPTIONS as readonly string[]).includes(service)) errors.service = m.option;
+  if (budget && !BUDGET_OPTIONS.some((o) => o.value === budget)) errors.budget = m.option;
+  if (message.length < 10) errors.message = m.messageShort;
+  else if (message.length > 3000) errors.message = m.messageLong;
+  if (b.consent !== true) errors.consent = m.consent;
 
   if (Object.keys(errors).length) return { kind: "invalid", fieldErrors: errors };
 
@@ -157,12 +255,13 @@ export function isMissingFunction(error: { code?: string | null } | null | undef
 
 // Row for the original cbdevs_inquiries schema (before the leads CRM migration).
 // Fields that schema has no columns for are appended to the message so nothing is lost.
-export function legacyInsertRow(lead: InquiryInput) {
+export function legacyInsertRow(lead: InquiryInput, locale: Locale = DEFAULT_LOCALE) {
   const budget = BUDGET_OPTIONS.find((o) => o.value === lead.budgetRange)?.label;
   const extras = [
     lead.company && `Empresa: ${lead.company}`,
     lead.serviceInterest && `Servicio: ${lead.serviceInterest}`,
     budget && `Presupuesto: ${budget}`,
+    locale !== DEFAULT_LOCALE && `Idioma del formulario: ${locale}`,
   ].filter(Boolean);
   return {
     app_key: "web",

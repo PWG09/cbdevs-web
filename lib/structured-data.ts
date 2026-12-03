@@ -1,10 +1,13 @@
-import { BRAND, SERVICES, SITE_DESCRIPTION, SITE_URL } from "./site.ts";
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n/config.ts";
+import { getDictionary } from "./i18n/dictionaries.ts";
+import { BRAND, SITE_URL } from "./site.ts";
 
 /**
  * schema.org data for search engines. Only facts the site itself states are included:
  * no address, phone or ratings until the business provides real ones.
  */
-export function buildStructuredData() {
+export function buildStructuredData(locale: Locale = DEFAULT_LOCALE) {
+  const t = getDictionary(locale);
   const orgId = `${SITE_URL}/#organization`;
   return {
     "@context": "https://schema.org",
@@ -16,9 +19,9 @@ export function buildStructuredData() {
         alternateName: BRAND.alternateNames,
         url: `${SITE_URL}/`,
         logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-512.png`, width: 512, height: 512 },
-        description: SITE_DESCRIPTION,
-        knowsLanguage: "es",
-        makesOffer: SERVICES.map((service) => ({
+        description: t.meta.description,
+        knowsLanguage: [...LOCALES],
+        makesOffer: t.services.map((service) => ({
           "@type": "Offer",
           itemOffered: { "@type": "Service", name: service.title, description: service.description },
         })),
@@ -29,7 +32,8 @@ export function buildStructuredData() {
         url: `${SITE_URL}/`,
         name: BRAND.name,
         alternateName: BRAND.alternateNames,
-        inLanguage: "es",
+        // One site, published in several languages; this copy is in `locale`.
+        inLanguage: locale,
         publisher: { "@id": orgId },
       },
     ],
