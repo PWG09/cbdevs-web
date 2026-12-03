@@ -226,116 +226,6 @@ const en: Dictionary = {
   },
 };
 
-const pt: Dictionary = {
-  meta: {
-    title: "CB Dev Studio (CBDEVS) — Design e desenvolvimento web, apps e soluções para empresas",
-    description:
-      "Criamos e desenvolvemos sites, apps, sistemas sob medida e automações para empresas que querem crescer online.",
-    contactTitle: "Contato",
-    contactDescription:
-      "Conte-nos sobre seu projeto de site, sistema ou automação e a CB Dev Studio entrará em contato para entender os detalhes.",
-  },
-  nav: {
-    label: "Principal",
-    homeLabel: "início",
-    services: "Serviços",
-    process: "Processo",
-    contact: "Contato",
-    language: "Idioma",
-  },
-  home: {
-    eyebrow: "WEB • APPS • SOLUÇÕES",
-    titleStart: "Sua empresa merece uma presença digital que",
-    titleHighlight: "trabalhe por você.",
-    intro:
-      "criamos e desenvolvemos sites e apps modernos, rápidos e sob medida, além de sistemas e automações para empresas que querem crescer online.",
-    introPrefix: "Na",
-    ctaPrimary: "Quero meu site",
-    ctaSecondary: "Ver serviços",
-    servicesTitle: "O que fazemos",
-    processTitle: "Um processo claro",
-    steps: [
-      { title: "Entendemos", text: "Conhecemos sua empresa, seus objetivos e o que você precisa alcançar online." },
-      { title: "Construímos", text: "Projetamos e desenvolvemos uma solução focada em resultados." },
-      { title: "Lançamos", text: "Testamos, otimizamos e deixamos tudo pronto para que seus clientes encontrem você." },
-    ],
-    contactEyebrow: "03 • VAMOS COMEÇAR",
-    contactTitle: "Tem uma ideia?",
-    contactText: "Conte-nos do que você precisa e entraremos em contato.",
-    contactCta: "Falar com a",
-    footerTagline: "Design e desenvolvimento web",
-  },
-  services: [
-    {
-      title: "Sites",
-      description:
-        "Sites profissionais, rápidos e adaptados ao celular, pensados para que seus visitantes encontrem você e virem clientes.",
-    },
-    {
-      title: "Sistemas personalizados",
-      description: "Ferramentas internas, painéis e plataformas feitos sob medida para o jeito que sua empresa trabalha.",
-    },
-    {
-      title: "Automação",
-      description: "Conectamos formulários, pagamentos, dados e processos para você gastar menos tempo com tarefas manuais.",
-    },
-    {
-      title: "Manutenção",
-      description: "Melhorias, segurança, desempenho e suporte contínuo depois do lançamento do seu site.",
-    },
-  ],
-  contactPage: {
-    back: "← CB Dev Studio",
-    eyebrow: "VAMOS CONVERSAR",
-    title: "Conte-nos sobre seu projeto.",
-    intro: "Deixe seus dados e uma breve descrição. Entraremos em contato para conhecer os detalhes.",
-    steps: [
-      "Analisamos sua mensagem.",
-      "Entramos em contato pelo meio que você indicar.",
-      "Agendamos uma chamada e enviamos uma proposta.",
-    ],
-  },
-  form: {
-    name: "Nome *",
-    email: "E-mail *",
-    phone: "Telefone / WhatsApp",
-    company: "Empresa ou negócio",
-    service: "Do que você precisa?",
-    servicePlaceholder: "Selecione uma opção",
-    budget: "Orçamento estimado",
-    budgetPlaceholder: "Selecione uma faixa",
-    message: "Conte-nos sobre seu projeto *",
-    honeypot: "Site",
-    consent: "Aceito que a CB Dev Studio entre em contato comigo por e-mail, telefone ou WhatsApp sobre esta solicitação. *",
-    submit: "Enviar mensagem →",
-    sending: "Enviando…",
-    sendFailed: "Não foi possível enviar a mensagem. Tente novamente.",
-    offline: "Sem conexão. Verifique sua internet e tente novamente.",
-    successEyebrow: "MENSAGEM RECEBIDA",
-    successTitle: "Obrigado, recebemos sua solicitação.",
-    successText: "Um membro da equipe analisará seu projeto e entrará em contato em breve por e-mail, telefone ou WhatsApp.",
-    sendAnother: "Enviar outra mensagem",
-    serviceLabels: {
-      "Sitio Web": "Site",
-      "Aplicación Web": "Aplicação web",
-      "Software Personalizado/Automatización": "Software personalizado / automação",
-      Otro: "Outro",
-    },
-    budgetLabels: {
-      lt_10k: "Menos de $10.000 MXN (pesos mexicanos)",
-      "10k_30k": "$10.000 – $30.000 MXN",
-      "30k_80k": "$30.000 – $80.000 MXN",
-      gt_80k: "Mais de $80.000 MXN",
-      unknown: "Ainda não sei",
-    },
-  },
-  notFound: {
-    title: "Não encontramos esta página.",
-    text: "O link pode estar digitado errado ou a página pode não existir mais.",
-    home: "Ir para o início",
-  },
-};
-
 const fr: Dictionary = {
   meta: {
     title: "CB Dev Studio (CBDEVS) — Conception et développement web, applications et solutions pour entreprises",
@@ -446,7 +336,7 @@ const fr: Dictionary = {
   },
 };
 
-export const DICTIONARIES: Record<Locale, Dictionary> = { es, en, pt, fr };
+export const DICTIONARIES: Record<Locale, Dictionary> = { es, en, fr };
 
 export function getDictionary(locale: Locale): Dictionary {
   return DICTIONARIES[locale];

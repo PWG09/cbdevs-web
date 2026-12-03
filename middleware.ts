@@ -13,7 +13,7 @@ import {
 /**
  * Language routing.
  *
- * - "/en/…", "/pt/…", "/fr/…" are served as-is.
+ * - "/en/…", "/fr/…" are served as-is.
  * - "/es/…" redirects to the unprefixed URL (Spanish is canonical at "/").
  * - Unprefixed URLs ("/", "/contacto") pick a language for the visitor: their saved choice,
  *   then their browser language, then their country (Vercel's x-vercel-ip-country). Spanish is

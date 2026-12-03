@@ -1,7 +1,7 @@
 // Locale configuration and detection. Pure module (no framework imports) so it runs
 // in middleware (Edge), server components and `node --test`.
 
-export const LOCALES = ["es", "en", "pt", "fr"] as const;
+export const LOCALES = ["es", "en", "fr"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 /** Spanish lives at the unprefixed URLs ("/", "/contacto"); other locales are prefixed ("/en/contacto"). */
@@ -20,14 +20,12 @@ export const LOCALE_QUERY_PARAM = "lang";
 export const LOCALE_NAMES: Record<Locale, string> = {
   es: "Español",
   en: "English",
-  pt: "Português",
   fr: "Français",
 };
 
 export const OPEN_GRAPH_LOCALE: Record<Locale, string> = {
   es: "es_MX",
   en: "en_US",
-  pt: "pt_BR",
   fr: "fr_FR",
 };
 
@@ -43,7 +41,6 @@ const COUNTRY_LOCALE: Record<string, Locale> = Object.fromEntries([
   ...["MX", "ES", "AR", "CO", "CL", "PE", "VE", "EC", "GT", "CU", "BO", "DO", "HN", "PY", "SV", "NI", "CR", "PA", "UY", "PR", "GQ"].map(
     (c) => [c, "es" as Locale],
   ),
-  ...["BR", "PT", "AO", "MZ", "CV", "GW", "ST", "TL"].map((c) => [c, "pt" as Locale]),
   ...["FR", "MC", "LU", "SN", "CI", "CM", "ML", "BF", "NE", "TG", "BJ", "GA", "CG", "CD", "MG", "HT", "GN", "BI", "RW", "DJ", "TD", "CF", "KM"].map(
     (c) => [c, "fr" as Locale],
   ),

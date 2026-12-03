@@ -25,7 +25,8 @@ test("Accept-Language is ordered by q and ignores q=0 and *", () => {
 
 test("browser language picks the first supported locale", () => {
   assert.equal(matchAcceptLanguage("en-GB,en;q=0.9"), "en");
-  assert.equal(matchAcceptLanguage("de-DE,pt-BR;q=0.8,en;q=0.5"), "pt");
+  assert.equal(matchAcceptLanguage("de-DE,fr-CA;q=0.8,en;q=0.5"), "fr");
+  assert.equal(matchAcceptLanguage("pt-BR,en;q=0.5"), "en");
   assert.equal(matchAcceptLanguage("es-419,es;q=0.9"), "es");
   assert.equal(matchAcceptLanguage("ja,zh;q=0.9"), null);
 });
@@ -42,7 +43,8 @@ test("browser language beats country", () => {
 });
 
 test("country is the fallback when the browser language is not offered", () => {
-  assert.equal(pickLocale({ acceptLanguage: "de-DE", country: "BR" }), "pt");
+  assert.equal(pickLocale({ acceptLanguage: "de-DE", country: "BE" }), "en");
+  assert.equal(pickLocale({ acceptLanguage: "pt-BR", country: "BR" }), "en");
   assert.equal(pickLocale({ acceptLanguage: "ca-ES", country: "ES" }), "es");
   assert.equal(pickLocale({ acceptLanguage: "wo", country: "SN" }), "fr");
   assert.equal(pickLocale({ acceptLanguage: "ja-JP", country: "JP" }), "en");
@@ -64,7 +66,7 @@ test("paths: Spanish unprefixed, others prefixed, and back", () => {
   assert.equal(localizedPath("es", "/"), "/");
   assert.equal(localizedPath("es", "/contacto"), "/contacto");
   assert.equal(localizedPath("en", "/"), "/en");
-  assert.equal(localizedPath("pt", "/contacto"), "/pt/contacto");
+  assert.equal(localizedPath("fr", "/contacto"), "/fr/contacto");
   assert.deepEqual(splitLocalePath("/en/contacto"), { locale: "en", path: "/contacto" });
   assert.deepEqual(splitLocalePath("/fr"), { locale: "fr", path: "/" });
   assert.deepEqual(splitLocalePath("/es"), { locale: "es", path: "/" });
@@ -77,7 +79,6 @@ test("hreflang alternates cover every locale plus x-default", () => {
   assert.deepEqual(languageAlternates("/contacto"), {
     es: "/contacto",
     en: "/en/contacto",
-    pt: "/pt/contacto",
     fr: "/fr/contacto",
     "x-default": "/contacto",
   });
@@ -112,7 +113,8 @@ test("form validation errors follow the form's language", () => {
 });
 
 test("request locale only accepts known locales", () => {
-  assert.equal(requestLocale({ locale: "pt" }), "pt");
+  assert.equal(requestLocale({ locale: "fr" }), "fr");
+  assert.equal(requestLocale({ locale: "pt" }), "es");
   assert.equal(requestLocale({ locale: "<script>" }), "es");
   assert.equal(requestLocale({}), "es");
   assert.equal(requestLocale(null), "es");

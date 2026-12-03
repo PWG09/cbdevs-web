@@ -101,16 +101,6 @@ const FIELD_MESSAGES: Record<Locale, FieldMessages> = {
     messageLong: "3000 characters maximum.",
     consent: "We need your permission to contact you.",
   },
-  pt: {
-    name: "Digite seu nome (2 a 100 caracteres).",
-    email: "Digite um e-mail válido.",
-    phone: "Use apenas números, espaços e + ( ) -.",
-    company: "Máximo de 160 caracteres.",
-    option: "Selecione uma opção da lista.",
-    messageShort: "Conte-nos um pouco mais (mínimo de 10 caracteres).",
-    messageLong: "Máximo de 3000 caracteres.",
-    consent: "Precisamos da sua autorização para entrar em contato.",
-  },
   fr: {
     name: "Saisissez votre nom (2 à 100 caractères).",
     email: "Saisissez une adresse e-mail valide.",
@@ -144,15 +134,6 @@ export const RESPONSE_MESSAGES: Record<Locale, Record<ResponseMessage, string>> 
     checkData: "Please check the information you sent.",
     rateLimited: "We received several messages from your connection. Please try again in an hour.",
     generic: "We couldn't send your request. Please try again or write to us directly.",
-  },
-  pt: {
-    originDenied: "Origem não permitida.",
-    badRequest: "Solicitação inválida.",
-    tooLarge: "A solicitação é grande demais.",
-    checkFields: "Verifique os campos marcados.",
-    checkData: "Verifique os dados enviados.",
-    rateLimited: "Recebemos várias mensagens da sua conexão. Tente novamente em uma hora.",
-    generic: "Não foi possível enviar sua solicitação. Tente novamente ou escreva para nós diretamente.",
   },
   fr: {
     originDenied: "Origine non autorisée.",

@@ -30,12 +30,12 @@ Server-only variables: `CBDEVS_CENTRAL_SUPABASE_URL`, `CBDEVS_CENTRAL_SUPABASE_S
 
 Unit tests: `npm test` (Node 22.18+).
 
-## Languages (es / en / pt / fr)
+## Languages (es / en / fr)
 
-Spanish is served at the unprefixed URLs (`/`, `/contacto`); the other languages at `/en`, `/pt`, `/fr` (`/en/contacto`, …).
+Spanish is served at the unprefixed URLs (`/`, `/contacto`); the other languages at `/en`, `/fr` (`/en/contacto`, …).
 `middleware.ts` picks the language for a visitor who opens an unprefixed URL, in this order:
 
-1. The language they chose with the ES/EN/PT/FR switcher (`cbdevs_locale` cookie, set through `?lang=xx`).
+1. The language they chose with the ES/EN/FR switcher (`cbdevs_locale` cookie, set through `?lang=xx`).
 2. Their browser language (`Accept-Language`).
 3. If the browser only lists languages the site does not offer, their country (Vercel `x-vercel-ip-country`); otherwise English.
 
