@@ -27,22 +27,32 @@ export const SITE_DESCRIPTION =
 export const SERVICES = [
   {
     title: "Sitios web",
+    landing: "sitios-web",
     description:
       "Páginas web profesionales, rápidas y adaptadas a celular, pensadas para que tus visitantes te encuentren y se conviertan en clientes.",
   },
   {
     title: "Sistemas personalizados",
+    landing: "sistemas-a-medida",
     description:
       "Herramientas internas, paneles y plataformas hechas a la medida de cómo trabaja tu negocio.",
   },
   {
     title: "Automatización",
+    landing: "automatizacion",
     description:
       "Conectamos formularios, pagos, datos y procesos para que dediques menos tiempo a tareas manuales.",
   },
   {
     title: "Mantenimiento",
+    landing: null,
     description:
       "Mejoras, seguridad, rendimiento y soporte continuo después del lanzamiento de tu sitio.",
   },
+] as const;
+
+export const STEPS = [
+  ["01", "Entendemos", "Conocemos tu negocio, tus objetivos y lo que necesitas lograr en línea."],
+  ["02", "Construimos", "Diseñamos y desarrollamos una solución enfocada en resultados."],
+  ["03", "Lanzamos", "Probamos, optimizamos y dejamos todo listo para que tus clientes te encuentren."],
 ] as const;

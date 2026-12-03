@@ -2,6 +2,10 @@
 // Pure module (no framework imports) so it can be unit-tested with `node --test`.
 // The database function cbdevs_submit_inquiry re-validates everything server-side.
 
+import { sanitizeAttribution, type Attribution } from "./attribution.ts";
+
+export { ATTRIBUTION_KEYS } from "./attribution.ts";
+
 export const SERVICE_OPTIONS = [
   "Sitio Web",
   "Aplicación Web",
@@ -17,8 +21,6 @@ export const BUDGET_OPTIONS = [
   { value: "unknown", label: "Aún no lo sé" },
 ] as const;
 
-export const ATTRIBUTION_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "referrer"] as const;
-
 // Submissions faster than this after the form rendered are treated as automated.
 export const MIN_FILL_MS = 2500;
 
@@ -32,7 +34,7 @@ export type InquiryInput = {
   serviceInterest: string | null;
   budgetRange: string | null;
   message: string;
-  attribution: Record<string, string>;
+  attribution: Attribution;
 };
 
 export type ParseResult =
@@ -51,28 +53,6 @@ function text(value: unknown): string {
 
 function oneLine(value: unknown): string {
   return text(value).replace(/\s+/g, " ");
-}
-
-function cleanAttribution(value: unknown): Record<string, string> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-  const source = value as Record<string, unknown>;
-  const out: Record<string, string> = {};
-  for (const key of ATTRIBUTION_KEYS) {
-    const raw = oneLine(source[key]);
-    if (!raw) continue;
-    if (key === "referrer") {
-      // Keep only the referring host; full URLs can carry personal data.
-      try {
-        const host = new URL(raw).hostname.toLowerCase();
-        if (host) out.referrer = host.slice(0, 120);
-      } catch {
-        // Ignore malformed referrers.
-      }
-      continue;
-    }
-    out[key] = raw.slice(0, 120);
-  }
-  return out;
 }
 
 export function parseInquiry(body: unknown, now: number = Date.now()): ParseResult {
@@ -118,7 +98,7 @@ export function parseInquiry(body: unknown, now: number = Date.now()): ParseResu
       serviceInterest: service || null,
       budgetRange: budget || null,
       message,
-      attribution: cleanAttribution(b.attribution),
+      attribution: sanitizeAttribution(b.attribution),
     },
   };
 }

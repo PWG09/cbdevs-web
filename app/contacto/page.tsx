@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
+import { WhatsappButton } from "../../components/WhatsappButton";
+import { findLanding } from "../../lib/landings";
 import { ContactForm } from "./form";
 
 export const metadata: Metadata = {
   title: "Contacto",
+  description: "Cuéntanos sobre tu proyecto y te contactamos para conocer los detalles.",
   alternates: { canonical: "/contacto" },
-  openGraph: { url: "/contacto", title: "Contacto — CB Dev Studio" },
-  twitter: { title: "Contacto — CB Dev Studio" },
-  description: "Cuéntanos sobre tu proyecto de sitio web, sistema o automatización y CB Dev Studio te contacta para conocer los detalles.",
 };
 
-export default function Contacto() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function Contacto({ searchParams }: Props) {
+  const servicio = (await searchParams).servicio;
+  // Only known landing slugs preselect a service; anything else is ignored.
+  const landing = findLanding(typeof servicio === "string" ? servicio : null);
+
   return (
     <main className="contactpage">
       <a href="/" className="back">← CB Dev Studio</a>
@@ -23,8 +29,15 @@ export default function Contacto() {
             <li><b>02</b> Te contactamos por el medio que nos dejes.</li>
             <li><b>03</b> Agendamos una llamada y te enviamos una propuesta.</li>
           </ol>
+          <div className="contactalt">
+            <WhatsappButton
+              message={landing ? `Hola, me interesa ${landing.name.toLowerCase()} para mi negocio.` : "Hola, me gustaría cotizar un proyecto."}
+              placement="contact_page"
+              label="¿Prefieres WhatsApp? Escríbenos"
+            />
+          </div>
         </div>
-        <ContactForm />
+        <ContactForm defaultService={landing?.formService ?? ""} />
       </div>
     </main>
   );
