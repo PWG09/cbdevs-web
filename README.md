@@ -30,5 +30,18 @@ Server-only variables: `CBDEVS_CENTRAL_SUPABASE_URL`, `CBDEVS_CENTRAL_SUPABASE_S
 
 Unit tests: `npm test` (Node 22.18+).
 
+## Languages (es / en / fr)
+
+Spanish is served at the unprefixed URLs (`/`, `/contacto`); the other languages at `/en`, `/fr` (`/en/contacto`, …).
+`middleware.ts` picks the language for a visitor who opens an unprefixed URL, in this order:
+
+1. The language they chose with the ES/EN/FR switcher (`cbdevs_locale` cookie, set through `?lang=xx`).
+2. Their browser language (`Accept-Language`).
+3. If the browser only lists languages the site does not offer, their country (Vercel `x-vercel-ip-country`); otherwise English.
+
+Requests without `Accept-Language` (search-engine crawlers) are not redirected, and every page declares `hreflang` alternates (also in `sitemap.xml`).
+No browser geolocation permission is used. Copy lives in `lib/i18n/dictionaries.ts`; validation and API messages in `lib/inquiry.ts`.
+The contact form sends its language, which is stored in the lead's `attribution.locale` so the team can reply in it.
+
 ## Migration
 Firebase remains the legacy source until data and admin flows are migrated and verified. Do not delete the Firebase project before the cutover is complete.

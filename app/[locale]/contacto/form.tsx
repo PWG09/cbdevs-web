@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ATTRIBUTION_KEYS, BUDGET_OPTIONS, SERVICE_OPTIONS, type InquiryField } from "../../lib/inquiry";
+import type { Locale } from "../../../lib/i18n/config";
+import type { Dictionary } from "../../../lib/i18n/dictionaries";
+import { ATTRIBUTION_KEYS, BUDGET_OPTIONS, SERVICE_OPTIONS, type InquiryField } from "../../../lib/inquiry";
+
+export type ContactFormCopy = Dictionary["form"];
 
 type FieldErrors = Partial<Record<InquiryField, string>>;
 type Phase = "idle" | "sending" | "sent";
@@ -24,7 +28,7 @@ function readAttribution(): Record<string, string> {
   return out;
 }
 
-export function ContactForm() {
+export function ContactForm({ locale, copy: t }: { locale: Locale; copy: ContactFormCopy }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [formError, setFormError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -66,6 +70,7 @@ export function ContactForm() {
       website: fd.get("website"),
       startedAt: startedAt.current,
       attribution: attribution.current,
+      locale,
     };
 
     setPhase("sending");
@@ -81,7 +86,7 @@ export function ContactForm() {
       if (!response.ok) {
         const errors = result.fieldErrors || {};
         setFieldErrors(errors);
-        setFormError(result.error || "No se pudo enviar el mensaje. Intenta de nuevo.");
+        setFormError(result.error || t.sendFailed);
         setPhase("idle");
         focusFirstError(errors);
         return;
@@ -89,7 +94,7 @@ export function ContactForm() {
       form.reset();
       setPhase("sent");
     } catch {
-      setFormError("No hay conexión. Revisa tu internet e intenta de nuevo.");
+      setFormError(t.offline);
       setPhase("idle");
     }
   }
@@ -102,10 +107,10 @@ export function ContactForm() {
   if (phase === "sent") {
     return (
       <div className="success" ref={successRef} tabIndex={-1} role="status">
-        <div className="eyebrow">MENSAJE RECIBIDO</div>
-        <h2>Gracias, ya tenemos tu solicitud.</h2>
-        <p>Un miembro del equipo revisará tu proyecto y te contactará pronto por email, teléfono o WhatsApp.</p>
-        <button type="button" className="button secondary" onClick={sendAnother}>Enviar otro mensaje</button>
+        <div className="eyebrow">{t.successEyebrow}</div>
+        <h2>{t.successTitle}</h2>
+        <p>{t.successText}</p>
+        <button type="button" className="button secondary" onClick={sendAnother}>{t.sendAnother}</button>
       </div>
     );
   }
@@ -118,13 +123,13 @@ export function ContactForm() {
     <form ref={formRef} onSubmit={submit} className="form" aria-busy={phase === "sending"}>
       <div className="row">
         <label>
-          Nombre *
+          {t.name}
           <input name="name" autoComplete="name" required minLength={2} maxLength={100}
             aria-invalid={!!fieldErrors.name} aria-describedby={describe("name")} />
           {error("name")}
         </label>
         <label>
-          Email *
+          {t.email}
           <input name="email" type="email" autoComplete="email" required maxLength={254}
             aria-invalid={!!fieldErrors.email} aria-describedby={describe("email")} />
           {error("email")}
@@ -132,13 +137,13 @@ export function ContactForm() {
       </div>
       <div className="row">
         <label>
-          Teléfono / WhatsApp
+          {t.phone}
           <input name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={40}
             aria-invalid={!!fieldErrors.phone} aria-describedby={describe("phone")} />
           {error("phone")}
         </label>
         <label>
-          Empresa o negocio
+          {t.company}
           <input name="company" autoComplete="organization" maxLength={160}
             aria-invalid={!!fieldErrors.company} aria-describedby={describe("company")} />
           {error("company")}
@@ -146,24 +151,24 @@ export function ContactForm() {
       </div>
       <div className="row">
         <label>
-          ¿Qué necesitas?
+          {t.service}
           <select name="service" defaultValue="" aria-invalid={!!fieldErrors.service} aria-describedby={describe("service")}>
-            <option value="">Selecciona una opción</option>
-            {SERVICE_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
+            <option value="">{t.servicePlaceholder}</option>
+            {SERVICE_OPTIONS.map((option) => <option key={option} value={option}>{t.serviceLabels[option]}</option>)}
           </select>
           {error("service")}
         </label>
         <label>
-          Presupuesto estimado
+          {t.budget}
           <select name="budget" defaultValue="" aria-invalid={!!fieldErrors.budget} aria-describedby={describe("budget")}>
-            <option value="">Selecciona un rango</option>
-            {BUDGET_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            <option value="">{t.budgetPlaceholder}</option>
+            {BUDGET_OPTIONS.map((option) => <option key={option.value} value={option.value}>{t.budgetLabels[option.value]}</option>)}
           </select>
           {error("budget")}
         </label>
       </div>
       <label>
-        Cuéntanos de tu proyecto *
+        {t.message}
         <textarea name="message" required minLength={10} maxLength={3000}
           aria-invalid={!!fieldErrors.message} aria-describedby={describe("message")} />
         {error("message")}
@@ -171,18 +176,18 @@ export function ContactForm() {
       {/* Honeypot for bots; hidden from people and assistive tech. */}
       <div className="hp" aria-hidden="true">
         <label>
-          Sitio web
+          {t.honeypot}
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
       <label className="consent">
         <input type="checkbox" name="consent" required
           aria-invalid={!!fieldErrors.consent} aria-describedby={describe("consent")} />
-        <span>Acepto que CB Dev Studio me contacte por email, teléfono o WhatsApp sobre esta solicitud. *</span>
+        <span>{t.consent}</span>
       </label>
       {error("consent")}
       <button className="button primary" disabled={phase === "sending"}>
-        {phase === "sending" ? "Enviando…" : "Enviar mensaje →"}
+        {phase === "sending" ? t.sending : t.submit}
       </button>
       {formError && <p className="formerror" role="alert">{formError}</p>}
     </form>
